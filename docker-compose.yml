@@ -1,0 +1,45 @@
+# Nama: Anindya Danneswara Prayogi | NIM: 252410102077
+services:
+  web:
+    image: nginx:alpine
+    container_name: aegis_web
+    user: "101:101" 
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - public_net
+      - private_net
+    read_only: true
+    tmpfs:
+      - /tmp
+    depends_on:
+      - db
+
+  db:
+    image: mariadb:10.11
+    container_name: aegis_db
+    user: "999:999" 
+    environment:
+      MARIADB_ROOT_PASSWORD: RootSuperSecretPassword123!
+      MARIADB_DATABASE: aegis_academic
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - private_net 
+
+  worker:
+    image: alpine:latest
+    container_name: aegis_worker
+    user: "1000:1000" 
+    command: ["sleep", "infinity"]
+    networks:
+      - private_net
+
+networks:
+  public_net:
+    driver: bridge
+  private_net:
+    driver: bridge
+    internal: true 
